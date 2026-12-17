@@ -57,10 +57,10 @@ void	copy_str(t_list *list, char *str)
 }
 
 /* Get length up to and including '\n' */
-int	len_to_newline(t_list *list)
+size_t	len_to_newline(t_list *list)
 {
 	int	i;
-	int	len;
+	size_t	len;
 
 	len = 0;
 	while (list)

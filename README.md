@@ -1,81 +1,40 @@
-Get Next Line (GNL)
+# Get Next Line
 
-Author: tlaghzal
+A 42 C exercise: return the next line from a readable POSIX file descriptor.
+The returned string includes its newline when present. The caller owns the
+string and must free it. The function returns `NULL` at EOF or on failure.
 
-Overview
+The implementation reads chunks of `BUFFER_SIZE` bytes and tracks buffered
+text in a linked list. This is the **mandatory, single-descriptor** version:
+changing descriptors discards the previous descriptor's unread buffer. Do
+not interleave descriptors or use it concurrently. It is intended for text,
+not binary data containing NUL bytes.
 
-Get Next Line is a 42 project aimed at creating a function that reads a file line by line. It’s designed to efficiently handle reading from file descriptors, dynamically allocating memory as needed, and returning each line until the end of the file.
+## Build and test
 
-The main function get_next_line will:
+Run the smoke suite with a POSIX shell and C compiler:
 
-Read from a given file descriptor.
+```sh
+sh tests/smoke.sh
+```
 
-Return one line at a time, including the newline character (\n).
+The suite uses buffer sizes 1, 3, 42 and 4096 and covers empty files, blank
+lines, a long line, an unterminated last line, EOF, an invalid descriptor
+and descriptor changes. To link the function in your own driver:
 
-Return NULL when there’s nothing more to read or if an error occurs.
+```sh
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=32 -I. \
+    driver.c get_next_line.c git_next_line_utiles.c -o gnl
+```
 
-This project focuses on:
+Example loop after opening a descriptor successfully:
 
-Mastering memory management in C (malloc, free).
-
-Handling file descriptors.
-
-Implementing static variables for persistent state across function calls.
-
-Features
-
-Reads from any valid file descriptor.
-
-Supports multiple file descriptors simultaneously.
-
-Handles files of any size.
-
-Efficient memory allocation and cleanup.
-
-Usage
-#include "get_next_line.h"
-#include <stdio.h>
-#include <fcntl.h>
-
-int main(void)
+```c
+char *line;
+while ((line = get_next_line(fd)) != NULL)
 {
-    int fd = open("test.txt", O_RDONLY);
-    char *line;
-
-    if (fd < 0)
-        return (1);
-
-    while ((line = get_next_line(fd)) != NULL)
-    {
-        printf("%s", line);
-        free(line);
-    }
-    close(fd);
-    return (0);
+    fputs(line, stdout);
+    free(line);
 }
-Files
-
-get_next_line.c – main function implementation.
-
-get_next_line_utils.c – helper functions (strlen, strdup, join, etc.).
-
-get_next_line.h – header file with function prototypes and includes.
-
-Compilation
-gcc -Wall -Wextra -Werror -D BUFFER_SIZE=32 get_next_line.c get_next_line_utils.c -o gnl
-
-You can change BUFFER_SIZE to test different buffer sizes.
-
-Testing
-
-Test with text files of varying sizes.
-
-Test with multiple file descriptors simultaneously.
-
-Ensure memory leaks are checked with valgrind.
-
-Notes
-
-Always free the returned line to prevent memory leaks.
-
-Works with both text files and standard input (stdin).
+close(fd);
+```
